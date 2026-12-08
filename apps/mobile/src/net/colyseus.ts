@@ -6,10 +6,14 @@ export const colyseusClient = new Client(endpoint);
 
 export async function createOrJoinRoom(roomCode: string | undefined, name: string): Promise<Room> {
   if (roomCode) {
-    return colyseusClient.join("diner", { roomCode, name });
+    const room = await colyseusClient.join("diner", { roomCode, name });
+    (room as any).__roomCode = roomCode;
+    return room;
   }
   const code = generateRoomCode();
-  return colyseusClient.joinOrCreate("diner", { roomCode: code, name, create: true });
+  const room = await colyseusClient.joinOrCreate("diner", { roomCode: code, name, create: true });
+  (room as any).__roomCode = code;
+  return room;
 }
 
 export function sendMessage(room: Room, msg: ClientMessage) {

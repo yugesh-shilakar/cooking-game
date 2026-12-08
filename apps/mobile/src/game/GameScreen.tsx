@@ -7,16 +7,20 @@ import type { GameSnapshot } from "@rsc/shared";
 
 export function GameScreen({ room, onLeave }: { room: Room; onLeave: () => void }) {
   const [snapshot, setSnapshot] = useState<GameSnapshot | null>(null);
+  const snapshotRef = useRef<GameSnapshot | null>(null);
   const seq = useRef(0);
   const move = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    onSnapshot(room, (s) => setSnapshot(s));
+    onSnapshot(room, (s) => { snapshotRef.current = s; setSnapshot(s); });
+  }, [room]);
+
+  useEffect(() => {
     const interval = setInterval(() => {
-      sendMessage(room, { type: "inputMove", seq: ++seq.current, tick: snapshot?.tick ?? 0, move: move.current });
+      sendMessage(room, { type: "inputMove", seq: ++seq.current, tick: snapshotRef.current?.tick ?? 0, move: move.current });
     }, 100);
     return () => clearInterval(interval);
-  }, [room, snapshot?.tick]);
+  }, [room]);
 
   const setMove = (x: number, y: number) => { move.current = { x, y }; };
   const interact = (stationId: string, action: "pickup" | "drop" | "use") => {
@@ -26,7 +30,7 @@ export function GameScreen({ room, onLeave }: { room: Room; onLeave: () => void 
   return (
     <View style={styles.root}>
       <View style={styles.hud}>
-        <Text style={styles.hudText}>Score: {snapshot?.score ?? 0}  Stars: {snapshot?.stars ?? 0}  Time: {Math.ceil((snapshot?.timeRemainingMs ?? 0) / 1000)}s</Text>
+        <Text style={styles.hudText}>Room: {(room as any).__roomCode ?? "—"}  Score: {snapshot?.score ?? 0}  Stars: {snapshot?.stars ?? 0}  Time: {Math.ceil((snapshot?.timeRemainingMs ?? 0) / 1000)}s</Text>
         <Pressable onPress={onLeave}><Text style={styles.link}>Leave</Text></Pressable>
       </View>
       <Canvas style={styles.canvas}>
