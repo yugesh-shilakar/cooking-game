@@ -1,0 +1,30 @@
+import { Client, Room } from "colyseus.js";
+import type { ClientMessage, GameSnapshot } from "@rsc/shared";
+
+const endpoint = process.env.EXPO_PUBLIC_COLYSEUS_URL || "ws://localhost:2567";
+export const colyseusClient = new Client(endpoint);
+
+export async function createOrJoinRoom(roomCode: string | undefined, name: string): Promise<Room> {
+  if (roomCode) {
+    return colyseusClient.join("diner", { roomCode, name });
+  }
+  const code = generateRoomCode();
+  return colyseusClient.joinOrCreate("diner", { roomCode: code, name, create: true });
+}
+
+export function sendMessage(room: Room, msg: ClientMessage) {
+  room.send(msg.type, msg);
+}
+
+export function onSnapshot(room: Room, cb: (snapshot: GameSnapshot, lastProcessedSeq?: number) => void) {
+  room.onMessage("snapshot", (payload: { snapshot: GameSnapshot; lastProcessedSeq?: number }) => {
+    cb(payload.snapshot, payload.lastProcessedSeq);
+  });
+}
+
+function generateRoomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
