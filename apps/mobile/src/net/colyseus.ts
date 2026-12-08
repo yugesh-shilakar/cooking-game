@@ -1,7 +1,7 @@
 import { Client, Room } from "colyseus.js";
 import type { ClientMessage, GameSnapshot } from "@rsc/shared";
 
-const endpoint = process.env.EXPO_PUBLIC_COLYSEUS_URL || "ws://localhost:2567";
+const endpoint = process.env.EXPO_PUBLIC_COLYSEUS_URL || "wss://rsc-colyseus.onrender.com";
 export const colyseusClient = new Client(endpoint);
 
 export async function createOrJoinRoom(roomCode: string | undefined, name: string): Promise<Room> {

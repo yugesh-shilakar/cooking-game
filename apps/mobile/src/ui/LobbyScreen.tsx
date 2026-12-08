@@ -23,7 +23,7 @@ export function LobbyScreen({ onJoined }: { onJoined: (room: Room) => void }) {
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Co-op Kitchen</Text>
-      <Text style={styles.sub}>Signed in as {session?.user.email}</Text>
+      <Text style={styles.sub}>Signed in as {session?.user.email ?? "Guest"}</Text>
       <Pressable style={styles.primary} disabled={busy} onPress={() => join(undefined)}><Text style={styles.primaryText}>Create Private Room</Text></Pressable>
       <TextInput value={roomCode} onChangeText={(t) => setRoomCode(t.toUpperCase())} placeholder="ROOM CODE" style={styles.input} autoCapitalize="characters" maxLength={6} />
       <Pressable style={styles.secondary} disabled={busy || roomCode.length !== 6} onPress={() => join(roomCode)}><Text>Join by Code</Text></Pressable>
